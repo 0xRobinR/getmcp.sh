@@ -1,0 +1,44 @@
+getmcp (getmcp)
+Copyright (c) 2026 the getmcp contributors. Licensed under the MIT License (see LICENSE).
+
+This software includes third-party data:
+
+data/eff_large_wordlist.txt
+  EFF's Long Wordlist for passphrase generation, by the Electronic Frontier Foundation.
+  https://www.eff.org/dice
+  Licensed under the Creative Commons Attribution 3.0 United States License
+  (https://creativecommons.org/licenses/by/3.0/us/).
+
+Fonts used to draw text in images and PDFs (charts, code images, captions, watermarks, icons,
+typeset PDFs, stamps and form values; PDFs embed only the glyphs they use):
+
+DejaVu fonts (npm package dejavu-fonts-ttf, installed as a dependency, not stored in this repository)
+  Bitstream Vera Fonts Copyright (c) 2003 Bitstream, Inc.; DejaVu changes are in the public domain.
+  Licensed under the Bitstream Vera Fonts licence (permissive; see the package's LICENSE).
+  https://dejavu-fonts.github.io/
+
+Notable libraries with their own licences (installed by npm, unmodified):
+  sharp (Apache-2.0), which loads the prebuilt libvips binaries (LGPL-3.0-or-later) from @img/sharp-libvips-*
+  @resvg/resvg-js (MPL-2.0)
+  zxing-wasm (MIT), a WebAssembly build of ZXing-C++ (Apache-2.0)
+  shiki (MIT) with TextMate grammars and themes under their own permissive licences
+  @cantoo/pdf-lib (MIT), a fork of pdf-lib (MIT) with encryption support
+  pdfjs-dist (Apache-2.0), with its standard fonts (Foxit fonts under the PDFium BSD-style
+    licence; Liberation fonts under the SIL Open Font License) and Adobe CMaps (BSD-3-Clause)
+  @napi-rs/canvas (MIT), which bundles Skia (BSD-3-Clause)
+  fontkit (MIT)
+  file-type (MIT)
+  json5 (MIT)
+
+Optional AI engine (downloaded only when the user agrees, into ~/.getmcp/engines/ai; not in this repository)
+  onnxruntime-node (MIT), Microsoft ONNX Runtime with its bundled third-party notices.
+  IS-Net general use and U²-Net small models: from DIS (https://github.com/xuebinqin/DIS) and
+    U-2-Net (https://github.com/xuebinqin/U-2-Net) by Xuebin Qin et al., Apache-2.0; ONNX exports
+    as published with rembg (https://github.com/danielgatis/rembg, MIT).
+
+ffmpeg (installed by the optional npm package ffmpeg-static, not stored in this repository)
+  FFmpeg is licensed under the GPL-3.0-or-later in the static builds that ffmpeg-static downloads.
+  getmcp runs it as a separate program and does not link to it. Source: https://ffmpeg.org/download.html
+  ffmpeg-static (GPL-3.0-or-later): https://github.com/eugeneware/ffmpeg-static
+
+Third-party npm dependencies keep their own licences; see each package in node_modules.

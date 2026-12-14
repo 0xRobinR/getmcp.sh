@@ -1,0 +1,126 @@
+# getmcp setup instructions for AI agents
+# Served at https://getmcp.sh/AGENTS.txt  ·  v1.0.1
+
+You are an AI agent. The user asked you to set up getmcp (getmcp.sh), a set of
+MCP tools: a free, open-source (MIT), local MCP server with 103 tools for text,
+developer work, data and charts, security, unit and finance calculations, dates, QR codes
+and barcodes, images, design, PDFs, business documents such as invoices, social media posts
+and images, video and audio editing, archives and file management. Everything runs on the user's machine. Nothing is uploaded.
+No accounts or API keys.
+
+Source code: https://github.com/0xRobinR/getmcp.sh
+
+Follow these steps in order. Tell the user what you are doing in one short line per step.
+
+## 1. Explain and ask first
+Tell the user, in your own words:
+- getmcp will be installed in ~/.getmcp (the code in ~/.getmcp/getmcp, a launcher at ~/.getmcp/bin/getmcp;
+  on Windows %USERPROFILE%\.getmcp with the launcher %USERPROFILE%\.getmcp\bin\getmcp.cmd).
+- One MCP server entry named "getmcp" will be added to your MCP config. The config file is
+  backed up first (as <file>.getmcp-backup-<timestamp>).
+- No sudo/admin rights are needed. `~/.getmcp/bin/getmcp uninstall --all --purge` removes it again.
+- It needs about 500 MB of disk space, including a copy of ffmpeg (about 80 MB) for the
+  video and audio tools.
+Wait for the user to agree before continuing.
+
+## 2. Check prerequisites
+Run `git --version` and `node --version`.
+getmcp needs a Node.js LTS release with its latest security fixes: 22.24.0 or newer in the
+22.x line, 24.24.0+ in 24.x, or 26.15.0+ in 26.x. Older versions (including Node 20) and
+odd-numbered releases are not supported. If Node is missing or too old, stop and tell the
+user how to update it (https://nodejs.org, or their version manager such as nvm, fnm or
+volta, or package manager). Do not install or update Node yourself unless they ask you to.
+
+## 3. Install, self-test and register (one command)
+Pick your agent id:
+    claude-code     Claude Code
+    codex           OpenAI Codex CLI
+    cursor          Cursor
+    windsurf        Windsurf
+    vscode          VS Code (GitHub Copilot agent mode)
+    claude-desktop  Claude Desktop app
+    gemini-cli      Gemini CLI
+    openclaw        OpenClaw
+Several at once are fine: `--agent cursor,claude-desktop`.
+
+macOS / Linux:
+    curl -fsSL https://getmcp.sh/install | sh -s -- --agent <id>
+
+Windows (PowerShell):
+    $env:GETMCP_AGENT = '<id>'; irm https://getmcp.sh/install.ps1 | iex
+
+If getmcp.sh cannot be reached, use the repository directly:
+    git clone --depth 1 https://github.com/0xRobinR/getmcp.sh /tmp/getmcp-installer
+    sh /tmp/getmcp-installer/install.sh --agent <id>
+On Windows, clone it the same way into %TEMP%\getmcp-installer and run
+    powershell -ExecutionPolicy Bypass -File %TEMP%\getmcp-installer\install.ps1 -Agent <id>
+
+The installer clones getmcp into ~/.getmcp/getmcp, builds it, runs `getmcp doctor` (a health check
+that starts the server and calls a tool over MCP), then registers getmcp with your agent.
+Every config file it edits is backed up first, and comments and other entries are kept.
+Re-running it updates getmcp in place; `getmcp update` does the same later.
+
+### If your agent is not in the list
+Run the installer without `--agent`, then run:
+    ~/.getmcp/bin/getmcp setup --print
+and add the printed stdio server (command + args) to your own MCP configuration.
+
+## 4. Reload
+If your MCP servers only load at startup, tell the user to restart you (or reload MCP
+servers, e.g. `/mcp` in Claude Code) and that getmcp will be ready afterwards. The setup output
+says what each agent needs: Claude Desktop must be quit and reopened; Cursor, Windsurf and
+VS Code pick it up from their MCP settings panel; OpenClaw reloads by itself.
+
+## 5. Verify
+Call the MCP tool `getmcp_ping`. On success, tell the user getmcp is ready and suggest a few
+things to try, for example:
+- "Hash this file with SHA-256: <path>"
+- "Convert 'user profile settings' to camelCase and kebab-case"
+- "Base64-decode this string: ..."
+- "Make a favicon set from <logo path>"
+- "Chart <csv path> as a line chart"
+- "Merge these PDFs, add page numbers and compress the result: <paths>"
+If something fails, run `~/.getmcp/bin/getmcp doctor` and follow the fix it prints.
+
+## Using getmcp afterwards
+- Prefer getmcp tools over writing one-off scripts for the tasks they cover.
+- Pass absolute file paths.
+- Use `getmcp_search` to find the right tool for a task.
+- getmcp never overwrites a file unless you pass `overwrite: true`; default output names get a
+  suffix (report-compressed.pdf, -2, -3…). Tell the user where results were written.
+- PDF: converting HTML/web pages uses Chrome, Chromium or Edge, Office files use LibreOffice,
+  and latex_compile uses an installed TeX (MacTeX, TeX Live, MiKTeX or Tectonic), only if
+  installed; everything else needs nothing extra.
+- Password-protected PDFs: pass the password the user gives you (never guess one). Files that
+  only restrict printing or copying open without one. Edited outputs stay protected the same
+  way, with a new owner password shown in the result: pass it on to the user. For an
+  unprotected copy, use pdf_security unlock or keep_protection: false, only if the user asks.
+- image_background method "ai" (busy photo backgrounds) needs a one-time download of about
+  200 MB on first use. Ask the user before passing install_engine: true; never pass it on
+  your own. Plain backgrounds work with method "auto" and need nothing.
+- media_download saves online video (YouTube and the other sites yt-dlp supports) as MP4, MP3 or
+  M4A. It needs yt-dlp (about 35 MB); if it is missing, ask the user before passing
+  install_engine: true. Only download what the user has the right to (their own uploads,
+  Creative Commons or public-domain media, or with permission), and pass on the licence line in
+  the result. If a site stops working, `getmcp engine update yt-dlp` usually fixes it.
+- ocr (text from scans and photos, searchable PDFs) needs a one-time download of about 45 MB
+  plus a few MB per language. Ask the user before passing install_engine: true. Pass the
+  document's languages, e.g. ["eng", "hin"]; eng, hin, mar and tam are the common ones.
+- subtitles makes subtitles from speech in a video or audio file (.srt by default), translates
+  them into English (translate: true), and burns them into a copy of the video (burn_in: true).
+  It needs a one-time download (about 350 MB; 1.2 GB for Marathi, which needs the best model):
+  ask the user before passing install_engine: true. Pass language when you know it (hi, ta, mr,
+  en, ...). For long recordings, if the call times out, run it with `getmcp run subtitles` in a
+  terminal. To burn in subtitles the user corrected, pass subtitles_file.
+- Word and Excel files: use word_document and excel. For a mail merge (letters, certificates),
+  use word_document fill with a template containing {{placeholders}} and a CSV or Excel data_file.
+- Without MCP, every tool also works from the shell:
+  `~/.getmcp/bin/getmcp list` and `~/.getmcp/bin/getmcp run <tool> --args '{"key":"value"}'`.
+
+## Updating
+`~/.getmcp/bin/getmcp update` moves to the newest release, rebuilds and runs the health check.
+`getmcp update --check` only reports whether an update exists.
+
+## Uninstall
+`~/.getmcp/bin/getmcp uninstall --all` removes getmcp from every agent config it manages.
+`~/.getmcp/bin/getmcp uninstall --all --purge` also deletes ~/.getmcp. Add `--dry-run` to preview.

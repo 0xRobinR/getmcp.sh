@@ -1,0 +1,116 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to the same PR or branch cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24]
+        include:
+          - os: ubuntu-latest
+            node: 26
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          # Runners cache older patch releases; getmcp requires each line's latest security release.
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - name: Optional engines for the full suite (Linux, Node 24)
+        # latex_compile needs a TeX; the AI test downloads ONNX Runtime and the small model;
+        # the OCR test downloads tesseract.js and English; the subtitles test the speech engine and Whisper small.
+        if: runner.os == 'Linux' && matrix.node == 24
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends texlive-latex-base latexmk
+          echo "GETMCP_TEST_AI=1" >> "$GITHUB_ENV"
+          echo "GETMCP_TEST_OCR=1" >> "$GITHUB_ENV"
+          echo "GETMCP_TEST_SUBTITLES=1" >> "$GITHUB_ENV"
+      - run: npm test
+
+      - name: Installer end to end (sandbox home, every file-based agent)
+        if: runner.os != 'Windows'
+        run: |
+          git checkout -q -B ci-install
+          export HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME"
+          unset CODEX_HOME CLAUDE_CONFIG_DIR OPENCLAW_CONFIG_PATH XDG_CONFIG_HOME
+          GETMCP_REPO="$GITHUB_WORKSPACE" GETMCP_REF=ci-install sh ./install.sh --agent codex,cursor,windsurf,vscode,claude-desktop,gemini-cli,openclaw
+          getmcp="$HOME/.getmcp/bin/getmcp"
+          "$getmcp" doctor
+          "$getmcp" setup --detect | tee detect.txt
+          test "$(grep -c 'getmcp registered' detect.txt)" -ge 7
+          grep -q '^\[mcp_servers.getmcp\]' "$HOME/.codex/config.toml"
+          grep -q '"getmcp"' "$HOME/.cursor/mcp.json"
+          "$getmcp" update --check || true
+          "$getmcp" uninstall --all --purge
+          ! grep -q 'mcp_servers.getmcp' "$HOME/.codex/config.toml"
+          ! grep -q '"getmcp"' "$HOME/.cursor/mcp.json"
+          test ! -e "$HOME/.getmcp"
+
+      - name: Installer end to end (Windows, install.ps1)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          git checkout -q -B ci-install
+          $sandbox = Join-Path $env:RUNNER_TEMP 'home'
+          New-Item -ItemType Directory -Force $sandbox | Out-Null
+          $env:HOME = $sandbox; $env:USERPROFILE = $sandbox; $env:APPDATA = Join-Path $sandbox 'AppData\Roaming'
+          Remove-Item Env:CODEX_HOME, Env:CLAUDE_CONFIG_DIR, Env:OPENCLAW_CONFIG_PATH -ErrorAction SilentlyContinue
+          $env:GETMCP_REPO = $env:GITHUB_WORKSPACE; $env:GETMCP_REF = 'ci-install'
+          ./install.ps1 -Agent 'codex,cursor,vscode,claude-desktop'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $getmcp = Join-Path $sandbox '.getmcp\bin\getmcp.cmd'
+          & $getmcp doctor; if ($LASTEXITCODE) { exit 1 }
+          $cursor = Get-Content (Join-Path $sandbox '.cursor\mcp.json') -Raw | ConvertFrom-Json
+          if (-not $cursor.mcpServers.getmcp.command) { throw 'cursor not registered' }
+          $vscode = Get-Content (Join-Path $env:APPDATA 'Code\User\mcp.json') -Raw | ConvertFrom-Json
+          if ($vscode.servers.getmcp.type -ne 'stdio') { throw 'vscode not registered' }
+          & $getmcp run no_such_tool; Write-Host "exit code: $LASTEXITCODE"; if ($LASTEXITCODE -eq 0) { throw 'getmcp.cmd lost the exit code' }
+          & $getmcp uninstall --all --purge; if ($LASTEXITCODE) { exit 1 }
+          Start-Sleep -Seconds 6 # the launcher folder is removed by a helper once getmcp.cmd has exited
+          if (Test-Path (Join-Path $sandbox '.getmcp')) { throw '.getmcp still there' }
+          if (Select-String -Quiet -Pattern '"getmcp"' (Join-Path $sandbox '.cursor\mcp.json')) { throw 'cursor entry still there' }
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: npm package contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const files = JSON.parse(require("fs").readFileSync("pack.json"))[0].files.map((f) => f.path);
+            for (const need of ["dist/cli.js", "dist/server.js", "AGENTS.txt", "install.sh", "install.ps1", "LICENSE", "data/samples/clip.mp4"])
+              if (!files.includes(need)) throw new Error("missing from package: " + need);
+            const bad = files.filter((f) => f.startsWith("dist/test/") || f.startsWith("src/"));
+            if (bad.length) throw new Error("should not be packaged: " + bad.join(", "));
+            console.log(files.length + " files OK");'

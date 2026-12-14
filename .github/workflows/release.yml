@@ -1,0 +1,62 @@
+# Publishes getmcp to npm when a v* tag is pushed, with provenance.
+#
+# Authentication, either of:
+#   - npm Trusted Publishing (recommended, no long-lived secret): on npmjs.com, in the package's
+#     settings, add a trusted publisher for GitHub Actions: repository 0xRobinR/getmcp.sh,
+#     workflow release.yml. npm needs the package to exist first, so the very first publish
+#     uses a token (or `npm publish` from your machine).
+#   - an NPM_TOKEN repository secret (an npm granular access token with publish rights).
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # npm provenance and Trusted Publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          check-latest: true
+          registry-url: https://registry.npmjs.org
+          # No dependency cache in a job that can publish (cache poisoning).
+          package-manager-cache: false
+      - name: Tag matches package.json and is on main
+        run: |
+          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: npm new enough for Trusted Publishing
+        run: npm install -g npm@^11.5.1 && npm --version
+      - run: npm ci
+      - run: npm test
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub release
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "getmcp $GITHUB_REF_NAME" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

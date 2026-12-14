@@ -1,0 +1,134 @@
+{
+  "name": "getmcp",
+  "version": "1.0.1",
+  "description": "getmcp.sh: a set of local MCP tools for everyday file, data, media and developer work that any AI agent can set up by itself.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://getmcp.sh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xRobinR/getmcp.sh.git"
+  },
+  "bin": {
+    "getmcp": "dist/cli.js"
+  },
+  "main": "dist/server.js",
+  "files": [
+    "dist",
+    "data",
+    "!dist/test",
+    "AGENTS.txt",
+    "install.sh",
+    "install.ps1",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": "^22.24.0 || ^24.24.0 || >=26.15.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agent",
+    "claude",
+    "codex",
+    "tools",
+    "local-first",
+    "cursor",
+    "windsurf",
+    "vscode",
+    "gemini",
+    "openclaw",
+    "claude-desktop"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/postbuild.mjs",
+    "test": "npm run build && node scripts/test.mjs",
+    "start": "node dist/cli.js serve",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@date-fns/tz": "^1.5.0",
+    "@faker-js/faker": "^10.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "@prettier/plugin-xml": "^3.4.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "ajv": "^8.20.0",
+    "bwip-js": "^4.11.4",
+    "cron-parser": "^5.10.7",
+    "cronstrue": "^3.67.0",
+    "csso": "^5.0.5",
+    "culori": "^4.0.2",
+    "date-fns": "^4.4.0",
+    "dejavu-fonts-ttf": "^2.37.3",
+    "diff": "^9.0.0",
+    "docx": "9.16.2",
+    "exceljs": "4.4.0",
+    "exifr": "^7.1.3",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "0.8.3",
+    "file-type": "^22.3.0",
+    "fontkit": "^3.0.0",
+    "html-minifier-terser": "^7.2.0",
+    "jose": "^6.3.1",
+    "json5": "^2.2.3",
+    "jsonc-parser": "^3.3.1",
+    "jsonpath-plus": "^11.3.0",
+    "mammoth": "1.13.1",
+    "marked": "^18.4.1",
+    "mathjs": "^15.3.0",
+    "mime-types": "^3.0.2",
+    "papaparse": "^5.7.1",
+    "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.2",
+    "qrcode": "^1.5.4",
+    "semver": "^7.8.6",
+    "sharp": "^0.35.6",
+    "shiki": "^4.6.1",
+    "sql-formatter": "^15.10.0",
+    "svgo": "^4.1.0",
+    "terser": "^5.51.4",
+    "tinyglobby": "^0.2.17",
+    "turndown": "^7.2.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7",
+    "zxing-wasm": "^3.1.9"
+  },
+  "devDependencies": {
+    "@types/csso": "^5.0.5",
+    "@types/culori": "^4.0.1",
+    "@types/html-minifier-terser": "^7.0.2",
+    "@types/mime-types": "^3.0.1",
+    "@types/node": "^22.20.8",
+    "@types/papaparse": "^5.5.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/semver": "^7.8.0",
+    "@types/turndown": "^5.0.6",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "css-select": "^7.0.0",
+    "exceljs": {
+      "uuid": "^11.1.1",
+      "archiver": "^7.0.1",
+      "unzipper": "^0.12.3"
+    },
+    "archiver-utils": {
+      "glob": "^15.0.3"
+    }
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.3.0"
+  },
+  "bugs": {
+    "url": "https://github.com/0xRobinR/getmcp.sh/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
