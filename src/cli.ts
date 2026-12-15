@@ -11,6 +11,7 @@ import { AI_MODELS, engineStatus, ensureEngine, removeEngine } from './lib/ai-en
 import { installYtdlp, removeYtdlp, ytdlpStatus } from './lib/ytdlp-engine.js';
 import { DEFAULT_LANGS, OCR_LANGUAGES, closeOcr, ensureOcr, langName, ocrStatus, removeOcr } from './lib/ocr-engine.js';
 import { WHISPER_MODELS, closeSubtitles, ensureSubtitles, modelBytes, removeSubtitles, subtitlesStatus } from './lib/subtitle-engine.js';
+import { STEM_MODELS, closeStems, ensureStems, removeStems, stemsStatus } from './lib/stem-engine.js';
 import type { SetupOutcome } from './setup/types.js';
 
 const HELP = `getmcp ${version()}: local MCP tools for AI agents
@@ -37,6 +38,8 @@ Usage:
                                    Optional OCR engine and languages for the ocr tool
   getmcp engine status|install|remove subtitles [--model balanced|best]
                                    Optional speech engine (Whisper) for the subtitles tool
+  getmcp engine status|install|remove stems [--model htdemucs|vocals_best]
+                                   Optional audio stem engine (HT-Demucs) for audio_separate
   getmcp version | getmcp help
 
 Options for setup/uninstall: --dry-run shows what would change without writing anything.
@@ -189,7 +192,7 @@ async function cmdRun(argv: string[]) {
   try {
     // Long runs (transcription) report progress; show it on the terminal, not in the output.
     const progress = process.stderr.isTTY ? (done: number, total: number, message: string) => process.stderr.write(`\r${message} (${Math.round((done / Math.max(total, 1e-9)) * 100)}%)\x1b[K`) : undefined;
-    const result = await runTool(tool, raw, { progress }).finally(() => { closeOcr(); closeSubtitles(); if (progress) process.stderr.write('\r\x1b[K'); });
+    const result = await runTool(tool, raw, { progress }).finally(() => { closeOcr(); closeSubtitles(); closeStems(); if (progress) process.stderr.write('\r\x1b[K'); });
     process.stdout.write(values.json ? JSON.stringify({ ok: true, text: result.text, data: result.data ?? null }, null, 2) + '\n' : result.text + '\n');
   } catch (err) {
     if (values.json) process.stdout.write(JSON.stringify({ ok: false, error: (err as Error).message }) + '\n');
@@ -254,13 +257,30 @@ async function cmdSubtitles(action: string | undefined, modelName: string | unde
   process.stdout.write(done.length ? `Installed: ${done.join(', ')}.\n` : 'Already installed.\n');
 }
 
+async function cmdStems(action: string | undefined, modelName: string | undefined) {
+  if (!action || !['status', 'install', 'remove'].includes(action)) fail('usage: getmcp engine status|install|remove stems [--model htdemucs|vocals_best]');
+  const model = modelName === undefined ? undefined : STEM_MODELS[modelName as keyof typeof STEM_MODELS] ?? fail('--model must be htdemucs or vocals_best.');
+  if (action === 'status') {
+    const s = stemsStatus();
+    process.stdout.write(`Stem engine (${s.dir})\n  ONNX Runtime: ${s.runtime ? 'installed' : 'not installed'}${s.unsupported ? ` (${s.unsupported})` : ''}\n${Object.values(STEM_MODELS).map((m) => `  ${m.id} model: ${s.models[m.id] ? 'installed' : 'not installed'} (${m.about})`).join('\n')}\n`);
+    return;
+  }
+  if (action === 'remove') {
+    process.stdout.write(removeStems(model) ? `Removed ${model ? `the ${model.id} model` : 'the stem engine'}.\n` : 'Nothing to remove.\n');
+    return;
+  }
+  const done = await ensureStems(model ?? STEM_MODELS.htdemucs, { install: true, log: (m) => process.stdout.write(`${m}\n`) });
+  process.stdout.write(done.length ? `Installed: ${done.join(', ')}.\n` : 'Already installed.\n');
+}
+
 async function cmdEngine(argv: string[]) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: { model: { type: 'string', default: 'quality' }, lang: { type: 'string' } } });
   const [action, name] = positionals;
   if (name === 'yt-dlp') return cmdYtdlp(action);
   if (name === 'ocr') return cmdOcr(action, values.lang);
   if (name === 'subtitles') return cmdSubtitles(action, argv.some((x) => x.startsWith('--model')) ? values.model : undefined);
-  if (!action || !['status', 'install', 'remove'].includes(action) || (name && name !== 'ai')) fail('usage: getmcp engine status|install|remove ai [--model quality|fast], or getmcp engine status|install|update|remove yt-dlp, or getmcp engine status|install|remove ocr, or getmcp engine status|install|remove subtitles [--model balanced|best]');
+  if (name === 'stems') return cmdStems(action, argv.some((x) => x.startsWith('--model')) ? values.model : undefined);
+  if (!action || !['status', 'install', 'remove'].includes(action) || (name && name !== 'ai')) fail('usage: getmcp engine status|install|remove ai [--model quality|fast], or getmcp engine status|install|update|remove yt-dlp, or getmcp engine status|install|remove ocr, or getmcp engine status|install|remove subtitles [--model balanced|best], or getmcp engine status|install|remove stems [--model htdemucs|vocals_best]');
   if (action === 'status') {
     const s = engineStatus();
     process.stdout.write(`AI engine (${s.dir})\n  ONNX Runtime: ${s.runtime ? 'installed' : 'not installed'}${s.unsupported ? ` (${s.unsupported})` : ''}\n${Object.values(AI_MODELS).map((m) => `  ${m.id} model: ${s.models[m.id] ? 'installed' : 'not installed'} (${m.about})`).join('\n')}\n`);

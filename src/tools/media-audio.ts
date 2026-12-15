@@ -18,7 +18,7 @@ const out = {
 
 const AUDIO_OUT = ['.mp3', '.m4a', '.wav', '.flac', '.ogg', '.opus', '.aiff'] as const;
 
-function encoderArgs(ext: string, bitrate?: number): string[] {
+export function encoderArgs(ext: string, bitrate?: number): string[] {
   const need = (e: string, label: string) => {
     if (!hasEncoder(e)) throw new Error(`This ffmpeg cannot encode ${label}. Pick another format.`);
   };

@@ -33,7 +33,7 @@ client, run `~/.getmcp/bin/getmcp setup --print` and paste the snippet into its 
 
 Needs git and a Node.js LTS release with current security fixes: 22.24+, 24.24+ or 26.15+.
 
-## Tools (v1.0.1): 103 tools
+## Tools (v1.0.1): 104 tools
 
 Ask your agent in plain words ("make a QR code for my Wi-Fi", "what's the EMI on this loan",
 "resize these photos to 1200px and strip their GPS data", "chart this CSV", "merge these PDFs
@@ -142,7 +142,9 @@ with an optimised palette), `audio_edit` (trim, fades, volume, loudness normalis
 or streaming, tempo, pitch, reverse, remove silence, reduce noise, high-pass, mono, resample,
 tags and cover art, convert between MP3/M4A/WAV/FLAC/Ogg/Opus/AIFF, join with crossfades),
 `audio_visualize` (waveform PNG/SVG, spectrogram), `audio_generate` (tones and notes, white/pink/
-brown noise, sweeps, binaural beats, DTMF, click tracks), `gif_tool` (make GIFs from images,
+brown noise, sweeps, binaural beats, DTMF, click tracks), `audio_separate` (local stem separation
+with HT-Demucs ONNX: 2-stem vocals/instrumental for acapella or karaoke, or 4-stem vocals, drums,
+bass and other; WAV/FLAC/MP3/M4A/Ogg/Opus), `gif_tool` (make GIFs from images,
 resize, speed, reverse, boomerang, optimise, GIF ⇄ WebP, GIF → MP4), `media_download` (save a
 YouTube or other online video as MP4 up to a chosen height, or its audio as MP3/M4A with title,
 channel and cover art; a section with start/end; playlists; `op: info` shows length, qualities and
@@ -159,7 +161,10 @@ model: balanced (Whisper small, 252 MB) by default, or best (large-v3-turbo, 1.1
 more accurate and is used for Marathi. Both are installed only when the user agrees
 (`install_engine: true` or `getmcp engine install subtitles [--model best]`) and checked against
 pinned SHA-256 hashes. Spelling in Indian languages is mostly phonetic: check names before
-publishing.
+publishing. `audio_separate` needs ONNX Runtime (about 50 MB kept) and an HT-Demucs ONNX model
+(`htdemucs`, 166 MB, handles both 2-stem and 4-stem; or `vocals_best`, 166 MB fine-tuned vocal
+specialist), installed only when the user agrees (`install_engine: true` or
+`getmcp engine install stems [--model vocals_best]`) and verified against pinned SHA-256 hashes.
 
 **Files:** `archive` (create, list, extract and test .zip, .tar, .tar.gz and .gz; skips junk and
 excluded patterns; safe extraction that never escapes the folder, creates no links, checks

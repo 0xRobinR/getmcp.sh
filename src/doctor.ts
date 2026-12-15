@@ -13,6 +13,7 @@ import { AI_MODELS, engineStatus } from './lib/ai-engine.js';
 import { ytdlpStatus } from './lib/ytdlp-engine.js';
 import { langName, ocrStatus } from './lib/ocr-engine.js';
 import { WHISPER_MODELS, subtitlesStatus } from './lib/subtitle-engine.js';
+import { STEM_MODELS, stemsStatus } from './lib/stem-engine.js';
 
 export type CheckStatus = 'ok' | 'warn' | 'fail';
 
@@ -159,6 +160,15 @@ export async function runDoctor(env: NodeJS.ProcessEnv = process.env): Promise<C
     detail: st.unsupported
       ? `not available: ${st.unsupported}`
       : st.runtime ? `installed in ${st.dir}; models: ${stModels.join(', ') || 'none'}` : 'not installed; the subtitles tool asks before downloading it (or run `getmcp engine install subtitles`)',
+  });
+  const sm = stemsStatus();
+  const smModels = Object.values(STEM_MODELS).filter((m) => sm.models[m.id]).map((m) => m.id);
+  checks.push({
+    name: 'Stem engine (optional)',
+    status: 'ok',
+    detail: sm.unsupported
+      ? `not available: ${sm.unsupported}`
+      : sm.runtime ? `installed in ${sm.dir}; models: ${smModels.join(', ') || 'none'}` : 'not installed; audio_separate asks before downloading it (or run `getmcp engine install stems`)',
   });
   const yt = ytdlpStatus();
   checks.push({

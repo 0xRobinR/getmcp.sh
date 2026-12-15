@@ -1,6 +1,6 @@
 # getmcp tool map
 
-All **103 MCP tools** in getmcp (`v1.0.1`), grouped by category. Run `getmcp list` or call `getmcp_search` to inspect schemas and examples.
+All **104 MCP tools** in getmcp (`v1.0.1`), grouped by category. Run `getmcp list` or call `getmcp_search` to inspect schemas and examples.
 
 ## Meta (2)
 - `getmcp_ping` — check that the MCP server is running, version, and enabled tool count
@@ -109,13 +109,14 @@ All **103 MCP tools** in getmcp (`v1.0.1`), grouped by category. Run `getmcp lis
 - `pdf_annotate` — highlight, underline, strikeout, squiggly, sticky notes, text boxes, shapes, lines/arrows, ink; list, remove, flatten
 - `latex_compile` — compile LaTeX to PDF using installed TeX (no shell escape, line-numbered error parsing)
 
-## Media (9)
+## Media (10)
 - `media_inspect` — codec, resolution, frame rate, rotation, HDR, tags, chapters, GPS, LUFS loudness
 - `video_edit` — trim, crop, resize/fit (padding or blur), rotate, flip, speed, reverse, fps, mute, volume, mix music, logo/text overlays, burn in subtitles, strip metadata, compress (quality or target MB), convert (MP4/MOV/MKV/WebM), join clips
 - `video_extract` — frames at times/intervals, best thumbnail, contact sheet, audio track, GIF/animated WebP
 - `audio_edit` — trim, fades, volume, loudness normalization, tempo, pitch, reverse, silence removal, noise reduction, high-pass, mono, resample, tags/cover art, convert (MP3/M4A/WAV/FLAC/Ogg/Opus/AIFF), join with crossfades
 - `audio_visualize` — waveform PNG/SVG, spectrogram
 - `audio_generate` — tones/notes, white/pink/brown noise, sweeps, binaural beats, DTMF, click tracks
+- `audio_separate` — local HT-Demucs ONNX stem separation: 2-stem (vocals + instrumental) and 4-stem (vocals, drums, bass, other) to WAV/FLAC/MP3/M4A/Ogg/Opus (optional local stems engine)
 - `gif_tool` — create from images, resize, speed, reverse, boomerang, optimize, GIF ⇄ WebP, GIF → MP4
 - `media_download` — download public online video/audio as MP4/MP3/M4A (optional local yt-dlp engine)
 - `subtitles` — local Whisper speech-to-text (`.srt`, `.vtt`, transcript, JSON), translate to English, burn in (optional local speech engine)

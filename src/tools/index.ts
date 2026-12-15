@@ -25,6 +25,7 @@ import { MEDIA_VIDEO_TOOLS } from './media-video.js';
 import { MEDIA_AUDIO_TOOLS } from './media-audio.js';
 import { MEDIA_GIF_TOOLS } from './media-gif.js';
 import { MEDIA_DOWNLOAD_TOOLS } from './media-download.js';
+import { MEDIA_STEM_TOOLS } from './media-stems.js';
 import { SUBTITLE_TOOLS } from './subtitles.js';
 import { OCR_TOOLS } from './ocr.js';
 import { WORD_TOOLS } from './office-word.js';
@@ -32,7 +33,7 @@ import { EXCEL_TOOLS } from './office-excel.js';
 import { FILE_TOOLS } from './files.js';
 import { DESIGN_TOOLS } from './design.js';
 
-const DOMAIN_TOOLS: AnyTool[] = [...TEXT_TOOLS, encodeDecode, hash, ...FORMAT_TOOLS, ...WEB_TOOLS, ...MISC_TOOLS, ...DATA_TOOLS, ...SECURITY_TOOLS, ...UTILITY_TOOLS, ...IMAGE_BASIC_TOOLS, ...IMAGE_EDIT_TOOLS, ...OCR_TOOLS, ...DESIGN_TOOLS, ...CHART_TOOLS, ...PDF_PAGE_TOOLS, ...PDF_CORE_TOOLS, ...PDF_EDIT_TOOLS, ...PDF_COMPRESS_TOOLS, ...PDF_CONVERT_TOOLS, ...PDF_ANNOTATE_TOOLS, ...PDF_LATEX_TOOLS, ...BUSINESS_TOOLS, ...SOCIAL_TOOLS, ...MEDIA_VIDEO_TOOLS, ...MEDIA_AUDIO_TOOLS, ...MEDIA_GIF_TOOLS, ...SUBTITLE_TOOLS, ...MEDIA_DOWNLOAD_TOOLS, ...FILE_TOOLS, ...WORD_TOOLS, ...EXCEL_TOOLS] as unknown as AnyTool[];
+const DOMAIN_TOOLS: AnyTool[] = [...TEXT_TOOLS, encodeDecode, hash, ...FORMAT_TOOLS, ...WEB_TOOLS, ...MISC_TOOLS, ...DATA_TOOLS, ...SECURITY_TOOLS, ...UTILITY_TOOLS, ...IMAGE_BASIC_TOOLS, ...IMAGE_EDIT_TOOLS, ...OCR_TOOLS, ...DESIGN_TOOLS, ...CHART_TOOLS, ...PDF_PAGE_TOOLS, ...PDF_CORE_TOOLS, ...PDF_EDIT_TOOLS, ...PDF_COMPRESS_TOOLS, ...PDF_CONVERT_TOOLS, ...PDF_ANNOTATE_TOOLS, ...PDF_LATEX_TOOLS, ...BUSINESS_TOOLS, ...SOCIAL_TOOLS, ...MEDIA_VIDEO_TOOLS, ...MEDIA_AUDIO_TOOLS, ...MEDIA_GIF_TOOLS, ...MEDIA_STEM_TOOLS, ...SUBTITLE_TOOLS, ...MEDIA_DOWNLOAD_TOOLS, ...FILE_TOOLS, ...WORD_TOOLS, ...EXCEL_TOOLS] as unknown as AnyTool[];
 
 export const getmcpPing = defineTool({
   name: 'getmcp_ping',
